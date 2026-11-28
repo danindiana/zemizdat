@@ -107,8 +107,13 @@ Each device has four owner-set permission bits — `RX`, `STORE`, `ORIG` (send m
 | Preset | Transmits | Receives | Privacy |
 |---|---|---|---|
 | **LISTEN** | never (passive scanning) | yes | discloses nothing — not even its presence |
-| **EXCHANGE** | its own pamphlets | yes | discloses what it authored |
-| **COURIER** | everything it carries | yes | discloses what it carries; bridges rooms and districts |
+| **EXCHANGE** | its own pamphlets | yes | discloses what it authored; its radio is RF-fingerprintable |
+| **COURIER** | everything it carries | yes | discloses what it carries; its radio is RF-fingerprintable; bridges rooms and districts |
+
+Anonymous advertising removes the *address*, not the *transmitter*. Every transmitted packet
+carries the device crystal's frequency error and its radio's I/Q imperfections, which an SDR
+observer can use to link a COURIER or EXCHANGE device across address changes. Only LISTEN is
+immune, because it never transmits. See [`threat_model.md`](07_adversarial_review/threat_model.md) (A11).
 
 <img src="diagrams/07_participation_modes.png" alt="Participation modes" width="85%">
 
@@ -216,6 +221,7 @@ Figures generated from the raw runs (`06_simulation/results/`):
 | Anonymous publishing + finite storage + guaranteed retention is impossible | proved (Theorem D) | [`impossibility_results.md`](01_formal_model/impossibility_results.md) |
 | Removing the few people who carry pamphlets between groups partitions the network, however cooperative everyone else is | proved + simulated | [`temporal_graphs.md`](04_mathematical_analysis/temporal_graphs.md) |
 | Couriers are fingerprintable by what they carry; only LISTEN is library-private | proved | same |
+| Every transmitting device (COURIER, EXCHANGE) is fingerprintable by its radio hardware (crystal frequency offset, I/Q imbalance), whatever its address or content; only LISTEN is untrackable | published attack; **open research question Q11**, measured by E-RF | [`threat_model.md`](07_adversarial_review/threat_model.md) |
 | No device can know it holds "everything" | proved (Theorem G) | same |
 
 <img src="diagrams/08_threats_mitigations.png" alt="Threats and mitigations" width="100%">

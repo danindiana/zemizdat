@@ -14,6 +14,7 @@
 | R10 | users' mode mix (20/30/50) and scan duty | all results | assumption; sensitivity group F | user study / pilot |
 | R11 | MCU SHA-256 rate (for PoW argument and recovery time) | minor | estimate | microbenchmark |
 | R12 | LISTEN passive scan emits nothing | presence privacy | stack documentation | E-L |
+| R12b | how distinct ZB-1 boards are by RF fingerprint (CFO ppm, modulation index), and whether a per-event frequency offset can be randomised | COURIER/EXCHANGE unlinkability (A11) | published attack on phones and ESP32 boards; no ZB-1 data | E-RF, Q11 |
 | R13 | nRF54L15 figures | future hardware | not obtained | datasheet review |
 | R14 | BOM prices | cost claims | unverified ranges | distributor quotes |
 

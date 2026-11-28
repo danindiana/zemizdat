@@ -37,6 +37,38 @@ LISTEN device scans for 30 min next to the sniffer. **Pass:** zero packets attri
 (sniffer on 37/38/39 and an SDR energy capture on all 40 channels). **Fail** invalidates I5's
 "presence privacy" claim for that stack.
 
+## E-RF — Radio-hardware fingerprint of ZB-1 boards (≥ 5 boards + HackRF One)
+
+Question: how well can a passive SDR observer tell ZB-1 transmitters apart by their crystal,
+whatever their address or content? (threat A11, research question Q11)
+**Tool:** sdrtop `research/quartz` (github.com/musithang/sdrtop). It estimates each BLE packet's
+carrier frequency offset (ppm) and modulation index from a HackRF One with a 2.4 GHz antenna and
+groups packets into 1-minute windows (≥ 10 packets). Two windows "match" when
+`hypot(Δppm/σppm, Δindex/σindex) ≤ 2`. Install: `cargo install monasd --locked` (≥ 0.8.2), then
+`python3 -I server.py --live`; `capture.py` records, `anonymize.py` strips addresses before a
+recording leaves the bench, `chance.py` computes the chance-collision rate.
+**Scope:** own boards only, in a shielded box or a room with no other BLE devices in use; no
+captures of devices belonging to others are kept (record with `anonymize.py`, delete raw captures).
+**Procedure:**
+1. Every board runs the E1 harness in mode M5 (anonymous, 2 events/s, 0 dBm), one board at a time,
+   10 min each, 25 °C, USB power. Record the board's (ppm, index) cloud.
+2. Repeat step 1 with all boards on at once, each with a different address rotation, and test
+   whether `quartz` re-identifies each board across a forced address change (press `b` and
+   restart the advertising set).
+3. Drift: one board in a thermal chamber or warmed with a hair dryer / cooled in a refrigerator
+   bag, 5 → 40 °C, and on battery from 4.2 → 3.4 V. Plot ppm against temperature and voltage.
+4. Compare an nRF52840 board under the same conditions (a BLE-only radio is expected to show
+   less I/Q offset).
+5. If Q11(b) finds a frequency-trim hook: repeat steps 1–2 with per-event randomised offset and
+   check that E1's pass rate (≥ 90 % intact events at 1 m) still holds.
+**Measure:** σppm and σindex per board; fraction of board pairs within 2 σ (with a 95 % upper
+bound, as `chance.py` reports); re-identification rate across address changes; ppm/°C slope.
+**Interpretation:** the published phone/ESP32 study found ~2.4 % false positives on CFO alone. If
+ZB-1 pairs are rarely within 2 σ, any COURIER/EXCHANGE board is trackable by a $150 SDR and the
+README's "only LISTEN is untrackable" stands as measured, not just cited. A high collision rate
+(e.g. boards from one crystal batch overlapping) is useful to know but does not make couriers
+private: temperature and content give an observer more features.
+
 ## E2 — Verified, deduplicated transfer (2 devices)
 
 A originates the pamphlet vectors in `reference_c/vectors.txt` (1 chunk, 2 chunks, 19 chunks);
@@ -88,6 +120,6 @@ present (except a delete in flight). Same acceptance as the Python model test, n
 
 ## Order and cost
 
-E1 → E-L → E2 → E7 (all 2 devices, ~1 week) → E3/E4 (3 devices) → E6 → E5 (needs 20–30 devices,
+E1 → E-L → E-RF → E2 → E7 (all 2–5 devices + a HackRF, ~1 week) → E3/E4 (3 devices) → E6 → E5 (needs 20–30 devices,
 ~$150–300 of dev boards). Any failure in E1/E5 changes the radio design; failures elsewhere change
 parameters.

@@ -38,7 +38,9 @@ hardware has been built or measured.
   partitions the network, whatever fraction of everyone else cooperates (proved; simulated).
 * **Privacy is mode-dependent.** Listening is silent and private. Forwarding necessarily reveals
   what you carry; any inventory summary reveals more (the previously proposed digest leaked whole
-  libraries — executed attack).
+  libraries — executed attack). Any transmission also reveals the radio itself: crystal frequency
+  offset and I/Q imperfections link a transmitting device across address changes (published
+  attack, threat A11).
 
 ## Verdicts
 

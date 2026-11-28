@@ -22,3 +22,4 @@ Rows: conditions. Columns: the properties of `01_formal_model`. Cell = what happ
 | compromised device | S for others | S | its own only | as flooder/liar | — | — | — |
 | ≥ t release keys + owner consent | **X** on that device | X | X | X | X | X | re-flash |
 | passive observer with DF | S | S | S | — | — | COURIER/EXCHANGE: X (contents), LISTEN: S | — |
+| passive observer with SDR (RF fingerprint, A11) | S | S | S | — | — | COURIER/EXCHANGE: X (linkable by crystal CFO / I/Q), LISTEN: S | — (fingerprint is fixed hardware) |

@@ -22,6 +22,7 @@
 | A8 compromise ≥ t signing keys | coordinated insider / coercion | yes, residual risk |
 | A9 break SHA-256 / Ed25519, 64-bit second preimages | — | no |
 | A10 control the physical movement of participants | checkpoints, closing exits | yes (graph interdiction, `04_mathematical_analysis/temporal_graphs.md`) |
+| A11 measure the radio hardware of a transmitter | a ~$150 SDR (e.g. HackRF One) estimating each packet's carrier frequency offset (crystal error, ppm), modulation index and I/Q offset/imbalance — the open-source sdrtop `quartz` tool does the first two | yes. A11 is *passive*: it needs only A1's position plus an SDR |
 
 ## Honest participants
 
@@ -41,6 +42,7 @@ devices that are honest), not a claim about any real population.
 | LISTEN presence privacy | passive scanning emits no RF (to verify, E-L) | A1 |
 | library privacy | **only for LISTEN**; COURIER/EXCHANGE disclose what they send; beacons disclose bucket equality | A1 |
 | unlinkability across time | address/salt rotation defeats address-based linking; **content-based linking of couriers remains** | A1 |
+| RF-hardware unlinkability | **none for any transmitting device.** Every COURIER/EXCHANGE packet carries its crystal's frequency offset and its radio's modulation and I/Q imperfections; these survive anonymous advertising (no AdvA), address rotation, salt rotation and content changes. Published results: CFO alone separates devices with ~2.4 % false positives in the lab; in a field study 47 % of 647 devices were uniquely identifiable, and ~10 packets identify a known device (Givehchian et al., *Evaluating Physical-Layer BLE Location Tracking Attacks on Mobile Devices*, IEEE S&P 2022). At 2 events/s, a COURIER supplies that in seconds. Distinctness is limited by collisions between similar crystals and by temperature drift (≈ 7 kHz per +10 °C), so tracking is probabilistic, not certain. Only LISTEN, which emits nothing, is immune (to verify, E-L). Measured on ZB-1 by E-RF. | A11 |
 | authorship anonymity | no author field and no hop count in v1; but the *first sighting* of a new id reveals where it first appeared, and an A1 observer with direction finding can locate the first transmitter. Mitigation (spec §5 option): "release in crowd" — an author's device starts sending a new pamphlet only when the observed event rate indicates many transmitters nearby. Bounded, not solved. | A1 |
 | firmware integrity | threshold + owner consent; fails if ≥ t keys and owner consent are both obtained | A7, A8 |
 
@@ -48,3 +50,10 @@ devices that are honest), not a claim about any real population.
 
 Truth of content; legality of content in any jurisdiction; protection of a device owner from
 coercion; side channels on the MCU; supply-chain implants in the radio silicon.
+
+Not out of scope: the radio's own analogue imperfections (A11). They are a property of every
+transmitted packet, not a side channel that needs access to the device.
+
+A11 sources: [Givehchian et al., IEEE S&P 2022](https://ieeexplore.ieee.org/document/9833758)
+([PDF](https://wcsng.ucsd.edu/files/sp22_paper.pdf));
+[sdrtop quartz](https://github.com/musithang/sdrtop/blob/main/research%2Fquartz%2FREADME.md).

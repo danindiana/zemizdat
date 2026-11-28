@@ -24,6 +24,7 @@ mitigation (in v1) · expensive mitigation (not in v1) · residual risk · evide
 | disrupting critical contacts | A10 | reachability | temporal min-cut | none in protocol; many independent movers is the only defence | — | partitions (Theorem C) | group D |
 | library fingerprinting | A1 | privacy | content of transmissions/beacons | LISTEN mode; salted non-linear beacons, off by default; anonymous adv | private set reconciliation (PSI-based) | couriers recognisable by what they carry | `xor_digest_attack.py` |
 | author localisation | A1 + DF | authorship privacy | first sighting of a new id | release-in-crowd | — | determined DF observer | E5 (density estimate) |
+| physical-layer (RF) fingerprinting | A11 | presence privacy and unlinkability of COURIER/EXCHANGE | per-packet carrier frequency offset (crystal ppm), modulation index, I/Q offset/imbalance; independent of address, salt and content | LISTEN mode only. **No v1 firmware defence**: anonymous adv and address/salt rotation do not change any of these features | random per-event carrier offset within the BLE tolerance (±150 kHz) via crystal load trim or a PLL fractional offset, *if* the controller exposes one (Q11); hardware-level, not a firmware patch | any transmitter is linkable over time by an SDR observer, up to collisions between similar crystals and temperature drift; RF fingerprint + content fingerprint together are stronger than either | Givehchian et al., *Evaluating Physical-Layer BLE Location Tracking Attacks on Mobile Devices*, IEEE S&P 2022; E-RF |
 
 ## Do minimal defences suffice?
 
@@ -32,7 +33,9 @@ mitigation (in v1) · expensive mitigation (not in v1) · residual risk · evide
   jammer. What the minimal defences guarantee is that the damage ends when the flooder leaves
   (nothing corrupt or stuck remains) — evidence group B.
 * **Retention against junk:** bounded, not prevented — evidence group E.
-* **Privacy:** sufficient for LISTEN; for COURIERs only against address-based tracking.
+* **Privacy:** sufficient for LISTEN. For COURIER/EXCHANGE only against address-based tracking:
+  they remain linkable by what they carry (A1) **and** by their radio hardware (A11, crystal
+  frequency offset and I/Q imperfections), which anonymous advertising does not hide.
 
 Optional cryptographic credentials (author signatures, membership tokens) were evaluated and
 **not** adopted: the threat model's dominant attacks (flooding, interdiction) are not addressed by
