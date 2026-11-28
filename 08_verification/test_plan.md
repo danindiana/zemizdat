@@ -59,7 +59,8 @@ captures of devices belonging to others are kept (record with `anonymize.py`, de
    bag, 5 → 40 °C, and on battery from 4.2 → 3.4 V. Plot ppm against temperature and voltage.
 4. Compare an nRF52840 board under the same conditions (a BLE-only radio is expected to show
    less I/Q offset).
-5. If Q11(b) finds a frequency-trim hook: repeat steps 1–2 with per-event randomised offset and
+5. Only if Q11(b) finds a frequency-trim hook (none documented for ESP32-S3 or nRF52840; candidate
+   is an nRF54L board): repeat steps 1–2 with per-event randomised offset and
    check that E1's pass rate (≥ 90 % intact events at 1 m) still holds.
 **Measure:** σppm and σindex per board; fraction of board pairs within 2 σ (with a 95 % upper
 bound, as `chance.py` reports); re-identification rate across address changes; ppm/°C slope.
