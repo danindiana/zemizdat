@@ -1,0 +1,31 @@
+digraph erf {
+    graph [bgcolor="#0d1117", fontname="Helvetica", fontcolor="#e6edf3", labelloc="t", fontsize=20, rankdir=LR, nodesep=0.35, ranksep=0.6,
+           label="Experiment E-RF: measure how distinguishable ZB-1 boards are (planned, not performed)"];
+    node  [fontname="Helvetica", fontcolor="#e6edf3", color="#30363d", style="filled,rounded", shape=box, penwidth=2, margin="0.25,0.18", fillcolor="#161b22"];
+    edge  [color="#8b949e", fontname="Helvetica", fontcolor="#adbac7", penwidth=1.6, arrowsize=0.9, fontsize=11];
+    subgraph cluster_bench { label="bench (own boards only, shielded / BLE-quiet room)"; fontcolor="#39c5cf"; color="#39c5cf"; style="rounded";
+        boards [label=">= 5 ZB-1 boards\nE1 harness mode M5\nanonymous, 2 ev/s, 0 dBm", color="#58a6ff", fillcolor="#13294d"];
+        nrf    [label="nRF52840 board\n(BLE-only comparison)", color="#58a6ff"];
+        hack   [label="HackRF One\n+ sdrtop quartz\n(monasd >= 0.8.2)", color="#39c5cf", fillcolor="#0d2e2e"];
+        boards -> hack; nrf -> hack [style=dashed];
+    }
+    s1 [label="1. each board alone\n10 min, 25 °C\n(ppm, index) cloud", color="#3fb950"];
+    s2 [label="2. all boards on,\nforced address changes\nre-identification rate", color="#3fb950"];
+    s3 [label="3. sweeps\n5-40 °C, 4.2-3.4 V\nppm/°C slope", color="#3fb950"];
+    s5 [label="5. only if Q11(b) hook:\nrandomised offset\n+ recheck E1", color="#8b949e", style="filled,rounded,dashed"];
+    priv [label="capture.py -> anonymize.py\nraw captures deleted", color="#bc8cff", shape=note];
+    hack -> s1 -> s2 -> s3 -> s5;
+    hack -> priv [style=dashed, arrowhead=none];
+    subgraph cluster_out { label="outputs"; fontcolor="#d29922"; color="#d29922"; style="rounded";
+        o1 [label="sigma ppm, sigma index per board", color="#d29922"];
+        o2 [label="fraction of pairs within 2 sigma\n(+ 95 % upper bound, chance.py)", color="#d29922"];
+        o3 [label="re-identification across\naddress change", color="#d29922"];
+    }
+    s1 -> o1; s2 -> o2; s2 -> o3; s3 -> o1;
+    subgraph cluster_dec { label="decision"; fontcolor="#f85149"; color="#f85149"; style="rounded";
+        d1 [label="few collisions ->\nCOURIER = publicly trackable role;\nsay so in the UI", color="#f85149"];
+        d2 [label="many collisions ->\nhelpful, not privacy\n(temperature + content)", color="#f0883e"];
+        d3 [label="working randomiser ->\nv2 COURIER candidate", color="#3fb950"];
+    }
+    o2 -> d1; o2 -> d2; s5 -> d3;
+}

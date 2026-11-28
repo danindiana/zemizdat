@@ -1,0 +1,27 @@
+digraph rf_attack {
+    graph [bgcolor="#0d1117", fontname="Helvetica", fontcolor="#e6edf3", labelloc="t", fontsize=20, rankdir=LR, nodesep=0.4, ranksep=0.7,
+           label="RF fingerprinting: the radio's own imperfections identify a transmitter, whatever its address or content"];
+    node  [fontname="Helvetica", fontcolor="#e6edf3", color="#30363d", style="filled,rounded", shape=box, penwidth=2, margin="0.25,0.18", fillcolor="#161b22"];
+    edge  [color="#8b949e", fontname="Helvetica", fontcolor="#adbac7", penwidth=1.6, arrowsize=0.9, fontsize=11];
+    subgraph cluster_node { label="COURIER / EXCHANGE node (ZB-1)"; fontcolor="#58a6ff"; color="#58a6ff"; style="rounded";
+        xtal [label="40 MHz crystal\n(inside ESP32-S3-MINI-1)\nfixed error, ppm", color="#bc8cff"];
+        pll  [label="PLL x ~61\n10 ppm -> ~24 kHz\nat 2.44 GHz", color="#58a6ff", fillcolor="#13294d"];
+        mix  [label="GFSK modulator +\nI/Q mixer\n(shared Wi-Fi front end)", color="#58a6ff", fillcolor="#13294d"];
+        pkt  [label="anonymous ADV_EXT / AUX\nno AdvA, rotating salt,\n2 events/s", color="#3fb950", fillcolor="#1f2937"];
+        xtal -> pll -> mix -> pkt;
+    }
+    sdr  [label="observer: HackRF One\n+ 2.4 GHz antenna\n(~$150, passive)", color="#f85149"];
+    subgraph cluster_feat { label="per-packet features"; fontcolor="#d29922"; color="#d29922"; style="rounded";
+        cfo [label="carrier frequency offset\n(ppm); drifts ~7 kHz / +10 °C", color="#d29922"];
+        idx [label="modulation index", color="#d29922"];
+        iq  [label="I/Q offset & imbalance\n(temperature-independent)", color="#d29922"];
+    }
+    match [label="match windows\n(>= 10 packets / 1 min)\nhypot(dppm/s, didx/s) <= 2", color="#f0883e"];
+    link  [label="same transmitter\nacross address changes\nand content changes", color="#f85149", fillcolor="#2d1214"];
+    pkt -> sdr [label="RF", color="#39c5cf"];
+    sdr -> cfo; sdr -> idx; sdr -> iq;
+    cfo -> match; idx -> match; iq -> match [style=dashed, label="all-feature\nvariant"];
+    match -> link [color="#f85149"];
+    note [shape=note, color="#8b949e", fontsize=11, label="Published: CFO alone 2.42 % FPR (lab);\nall features 1.21 % FPR;\nfield: 47.1 % of 647 addresses unique.\nGivehchian et al., S&P 2022.\nZB-1 not yet measured (E-RF)."];
+    link -> note [style=dashed, arrowhead=none];
+}

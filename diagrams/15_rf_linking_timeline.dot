@@ -1,0 +1,24 @@
+digraph rf_timeline {
+    graph [bgcolor="#0d1117", fontname="Helvetica", fontcolor="#e6edf3", labelloc="t", fontsize=20, rankdir=LR, nodesep=0.35, ranksep=0.5,
+           label="Address rotation does not break the RF link (illustrative timeline, not measured data)"];
+    node  [fontname="Helvetica", fontcolor="#e6edf3", color="#30363d", style="filled,rounded", shape=box, penwidth=2, margin="0.25,0.18", fillcolor="#161b22"];
+    edge  [color="#8b949e", fontname="Helvetica", fontcolor="#adbac7", penwidth=1.6, arrowsize=0.9, fontsize=11];
+    subgraph cluster_a { label="what the address layer shows"; fontcolor="#3fb950"; color="#3fb950"; style="rounded";
+        a1 [label="t0-t1\nno AdvA\nsalt S1", color="#3fb950"];
+        a2 [label="t1-t2\nno AdvA\nsalt S2", color="#3fb950"];
+        a3 [label="t2-t3\nno AdvA\nsalt S3", color="#3fb950"];
+        a4 [label="next day\nno AdvA\nsalt S9", color="#3fb950"];
+        a1 -> a2 -> a3 -> a4 [label="unlinkable", color="#3fb950", style=dashed];
+    }
+    subgraph cluster_r { label="what an SDR observer measures"; fontcolor="#f85149"; color="#f85149"; style="rounded";
+        r1 [label="CFO +x ppm\nindex y", color="#f85149"];
+        r2 [label="CFO +x ppm\nindex y", color="#f85149"];
+        r3 [label="CFO +x ppm\nindex y", color="#f85149"];
+        r4 [label="CFO +x +/- drift\n(temperature)\nindex y", color="#f0883e"];
+        r1 -> r2 -> r3 [label="match", color="#f85149", penwidth=2.2];
+        r3 -> r4 [label="match unless\ncollision / drift", color="#f0883e"];
+    }
+    a1 -> r1 [style=dotted, arrowhead=none]; a2 -> r2 [style=dotted, arrowhead=none];
+    a3 -> r3 [style=dotted, arrowhead=none]; a4 -> r4 [style=dotted, arrowhead=none];
+    n [shape=note, color="#8b949e", fontsize=11, label="x, y are placeholders.\n~10 packets identify a known device\n(S&P 2022); a COURIER at 2 events/s\nsends that in ~5 s."];
+}

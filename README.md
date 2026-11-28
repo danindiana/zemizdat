@@ -113,7 +113,10 @@ Each device has four owner-set permission bits — `RX`, `STORE`, `ORIG` (send m
 Anonymous advertising removes the *address*, not the *transmitter*. Every transmitted packet
 carries the device crystal's frequency error and its radio's I/Q imperfections, which an SDR
 observer can use to link a COURIER or EXCHANGE device across address changes. Only LISTEN is
-immune, because it never transmits. See [`threat_model.md`](07_adversarial_review/threat_model.md) (A11).
+immune, because it never transmits. See [`rf_fingerprinting.md`](07_adversarial_review/rf_fingerprinting.md) and threat A11 in
+[`threat_model.md`](07_adversarial_review/threat_model.md).
+
+<img src="diagrams/14_rf_exposure_by_mode.png" alt="Linking channels by mode" width="85%">
 
 <img src="diagrams/07_participation_modes.png" alt="Participation modes" width="85%">
 
@@ -221,7 +224,7 @@ Figures generated from the raw runs (`06_simulation/results/`):
 | Anonymous publishing + finite storage + guaranteed retention is impossible | proved (Theorem D) | [`impossibility_results.md`](01_formal_model/impossibility_results.md) |
 | Removing the few people who carry pamphlets between groups partitions the network, however cooperative everyone else is | proved + simulated | [`temporal_graphs.md`](04_mathematical_analysis/temporal_graphs.md) |
 | Couriers are fingerprintable by what they carry; only LISTEN is library-private | proved | same |
-| Every transmitting device (COURIER, EXCHANGE) is fingerprintable by its radio hardware (crystal frequency offset, I/Q imbalance), whatever its address or content; only LISTEN is untrackable | published attack; **open research question Q11**, measured by E-RF | [`threat_model.md`](07_adversarial_review/threat_model.md) |
+| Every transmitting device (COURIER, EXCHANGE) is fingerprintable by its radio hardware (crystal frequency offset, I/Q imbalance), whatever its address or content; only LISTEN is untrackable | published attack; **open research question Q11**, measured by E-RF | [`rf_fingerprinting.md`](07_adversarial_review/rf_fingerprinting.md) |
 | No device can know it holds "everything" | proved (Theorem G) | same |
 
 <img src="diagrams/08_threats_mitigations.png" alt="Threats and mitigations" width="100%">
@@ -251,7 +254,7 @@ zemizdat/
 │       └── cad/                    KiCad 7 schematic + routed 4-layer PCB, Gerbers, STEP, renders, generators
 ├── 06_simulation/                  simulator.py, run_experiments.py, analyze.py,
 │                                   tests/, configs/, results/ (runs.jsonl, summary.md, figures)
-├── 07_adversarial_review/          threat model, 15 counterexamples, failure matrix, mitigations
+├── 07_adversarial_review/          threat model, 15 counterexamples, failure matrix, mitigations, RF fingerprinting
 ├── 08_verification/                hardware test plan E1–E7, properties, acceptance tests, gaps
 └── 09_final/                       verdict, architecture decision, spec index, research
                                     questions, prototype plan, next action, Gemini audit
@@ -408,6 +411,11 @@ All diagrams are in [`diagrams/`](diagrams) as editable Graphviz `.dot`, plus `.
 | 10 | `10_simulated_results` | headline simulated numbers (explicitly not measurements) |
 | 11 | `11_zb1_block_diagram` | ZB-1 development board blocks and buses |
 | 12 | `12_zb1_power_tree` | ZB-1 charger, power path, rails and battery budget |
+| 13 | `13_rf_fingerprint_attack` | how crystal error, modulation index and I/Q let an SDR observer link a transmitter |
+| 14 | `14_rf_exposure_by_mode` | which linking channels v1 blocks, and which remain, per mode |
+| 15 | `15_rf_linking_timeline` | address rotation versus a stable RF fingerprint (illustrative) |
+| 16 | `16_rf_mitigation_options` | Q11(b): carrier-offset randomisation on ESP32-S3, nRF52840, nRF5340, nRF54L |
+| 17 | `17_erf_experiment` | experiment E-RF procedure, outputs and decisions |
 
 ## 13. Status, licence, provenance
 

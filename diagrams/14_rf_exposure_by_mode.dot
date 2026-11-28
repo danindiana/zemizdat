@@ -1,0 +1,27 @@
+digraph rf_modes {
+    graph [bgcolor="#0d1117", fontname="Helvetica", fontcolor="#e6edf3", labelloc="t", fontsize=20, rankdir=LR, nodesep=0.3, ranksep=1.0,
+           label="What links a device over time, by mode: v1 removes address and beacon links; content and radio hardware remain for transmitters"];
+    node  [fontname="Helvetica", fontcolor="#e6edf3", color="#30363d", style="filled,rounded", shape=box, penwidth=2, margin="0.25,0.18", fillcolor="#161b22"];
+    edge  [color="#8b949e", fontname="Helvetica", fontcolor="#adbac7", penwidth=1.6, arrowsize=0.9, fontsize=11];
+    subgraph cluster_ch { label="linking channels"; fontcolor="#d29922"; color="#d29922"; style="rounded";
+        addr [label="address (AdvA)", color="#d29922"];
+        bcn  [label="beacon / salt", color="#d29922"];
+        cont [label="content carried", color="#d29922"];
+        rf   [label="radio hardware\nCFO, index, I/Q", color="#f85149"];
+        pres [label="presence\n(any RF at all)", color="#d29922"];
+    }
+    listen [label="LISTEN\nnever transmits", color="#3fb950", fillcolor="#12261a"];
+    exch   [label="EXCHANGE\nsends own pamphlets", color="#58a6ff", fillcolor="#13294d"];
+    cour   [label="COURIER\nsends everything carried", color="#58a6ff", fillcolor="#13294d"];
+    addr -> exch [label="blocked: anonymous adv", color="#3fb950", style=dashed];
+    addr -> cour [color="#3fb950", style=dashed];
+    bcn  -> exch [label="blocked: beacons off", color="#3fb950", style=dashed];
+    bcn  -> cour [color="#3fb950", style=dashed];
+    cont -> exch [label="links (what it authored)", color="#f0883e"];
+    cont -> cour [label="links (proved)", color="#f0883e"];
+    rf   -> exch [label="links", color="#f85149", penwidth=2.4];
+    rf   -> cour [label="links (published attack)", color="#f85149", penwidth=2.4];
+    pres -> exch [color="#f0883e"]; pres -> cour [color="#f0883e"];
+    pres -> listen [label="none (verify E-L)", color="#3fb950", style=dotted];
+    leg [shape=note, color="#8b949e", fontsize=11, label="solid red/orange = still links\ndashed green = blocked in v1\nLISTEN: no channel applies"];
+}

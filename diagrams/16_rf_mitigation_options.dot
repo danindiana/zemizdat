@@ -1,0 +1,29 @@
+digraph rf_mitig {
+    graph [bgcolor="#0d1117", fontname="Helvetica", fontcolor="#e6edf3", labelloc="t", fontsize=20, rankdir=TB, nodesep=0.35, ranksep=0.55,
+           label="Q11(b): can a node randomise its carrier offset per event? (chip documentation checked 2026-11-28)"];
+    node  [fontname="Helvetica", fontcolor="#e6edf3", color="#30363d", style="filled,rounded", shape=box, penwidth=2, margin="0.25,0.18", fillcolor="#161b22"];
+    edge  [color="#8b949e", fontname="Helvetica", fontcolor="#adbac7", penwidth=1.6, arrowsize=0.9, fontsize=11];
+    q [label="random per-event offset\nwithin BLE ±150 kHz (±62 ppm)?", color="#bc8cff", fillcolor="#1f1830"];
+    subgraph cluster_v1 { label="v1 chips"; fontcolor="#58a6ff"; color="#58a6ff"; style="rounded";
+        esp [label="ESP32-S3\nexternal load caps only (HW guide)\nno crystal trim in soc/esp32s3 headers\nno offset call in esp_phy", color="#58a6ff", fillcolor="#13294d"];
+        und [label="undocumented ROM/PHY symbols\nrom_write_chan_freq, phy_freq_offset_set\nunits & controller tolerance unknown", color="#f0883e", style="filled,rounded,dashed"];
+        mod [label="ZB-1: crystal inside\nESP32-S3-MINI-1 module\n-> no board-level trim", color="#f85149"];
+        nrf [label="nRF52840\nno HFXO trim register\nRADIO FREQUENCY = 1 MHz steps\n(> 6x tolerance)", color="#58a6ff", fillcolor="#13294d"];
+    }
+    no1 [label="NO by documented means", color="#f85149", fillcolor="#2d1214"];
+    subgraph cluster_lead { label="open leads"; fontcolor="#3fb950"; color="#3fb950"; style="rounded,dashed";
+        n53 [label="nRF5340\nXOSC32MCAPS internal caps", color="#3fb950", fillcolor="#12261a"];
+        n54 [label="nRF54L\nXOSC32M.CONFIG.INTCAP", color="#3fb950", fillcolor="#12261a"];
+        bare [label="bare-chip board with\nswitchable crystal load", color="#3fb950"];
+    }
+    unk [label="unknown: ppm per step, change while running /\nbetween events, controller tolerance\n-> register docs + bench test", color="#d29922"];
+    gate [label="must still pass E1\n(>= 90 % intact at 1 m)\nand E-RF re-identification drop", color="#d29922"];
+    iq [label="does not touch modulation index\nor I/Q imbalance (Q11(c))", shape=note, color="#f0883e"];
+    fall [label="fallback: LISTEN is the only\nuntrackable role; COURIER is public", color="#f85149"];
+    q -> esp; q -> nrf;
+    esp -> und [style=dashed]; esp -> mod; esp -> no1; nrf -> no1; und -> unk [style=dashed];
+    q -> n53; q -> n54; q -> bare;
+    n53 -> unk; n54 -> unk; bare -> gate; unk -> gate;
+    gate -> iq [style=dashed, arrowhead=none];
+    no1 -> fall [color="#f85149"];
+}
